@@ -1,0 +1,58 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Email {
+  id              String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  sender          String
+  receiver        String
+  subject         String?
+  body            String?
+  rawContent      String?           @map("raw_content")
+  sentAt          DateTime?         @map("sent_at") @db.Timestamptz
+  createdAt       DateTime?         @default(now()) @map("created_at") @db.Timestamptz
+  
+  analysisResults AnalysisResult[]
+  alerts          Alert[]
+
+  @@index([sender], map: "idx_emails_sender")
+  @@index([receiver], map: "idx_emails_receiver")
+  @@map("emails")
+}
+
+model AnalysisResult {
+  id            String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  emailId       String    @map("email_id") @db.Uuid
+  riskScore     Int?      @map("risk_score")
+  riskLevel     String?   @map("risk_level")
+  entities      Json?
+  topics        Json?
+  summary       String?
+  keywordScores Json?     @map("keyword_scores")
+  rawUpload     String?   @map("raw_upload") @db.VarChar
+  createdAt     DateTime?  @default(now()) @map("created_at") @db.Timestamptz
+  
+  email         Email     @relation(fields: [emailId], references: [id], onDelete: Cascade)
+
+  @@index([riskLevel], map: "idx_analysis_risk_level")
+  @@map("analysis_results")
+}
+
+model Alert {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  emailId     String    @map("email_id") @db.Uuid
+  alertType   String    @map("alert_type")
+  description String?
+  isResolved  Boolean?   @default(false) @map("is_resolved")
+  createdAt   DateTime?  @default(now()) @map("created_at") @db.Timestamptz
+  
+  email       Email     @relation(fields: [emailId], references: [id], onDelete: Cascade)
+
+  @@index([isResolved], map: "idx_alerts_is_resolved")
+  @@map("alerts")
+}

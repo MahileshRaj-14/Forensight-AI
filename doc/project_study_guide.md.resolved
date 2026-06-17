@@ -1,0 +1,157 @@
+# Forensight AI - Project Study Guide 🕵️‍♂️💻
+
+> **For**: Project Review Preparation  
+> **Level**: Beginner / Non-Technical Friendly  
+> **Goal**: Understand *what* the project does, *how* it works, and *why* specific technologies are used.
+
+---
+
+## 1. Project Overview: What is "Forensight AI"?
+
+Imagine you have thousands of emails, and you need to find the "bad" ones—threats, fraud, or harassment. Reading them manually is impossible.
+
+**Forensight AI** is an intelligent system that automatically scans emails, finds suspicious content, and flags high-risk messages for a human investigator.
+
+**Analogy**: It's like a digital sniffer dog 🐕. It smells suspicious envelopes (emails) and barks (alerts) so the police (forensic analyst) can open them.
+
+---
+
+## 2. High-Level Architecture (The "Bird's Eye View")
+
+The project is split into three main parts:
+1.  **Frontend (The Face)**: What you see on the screen.
+2.  **Core Backend (The Manager)**: Handles files, talks to the database, and coordinates everything.
+3.  **AI Service (The Brain)**: Actually reads and understands the text.
+
+```mermaid
+graph TD
+    User((User 👤)) -->|Uploads Emails/CSV| Frontend[Frontend (React)]
+    Frontend -->|Sends Data| Core[Core Service (Node.js)]
+    
+    subgraph "Backend System"
+        Core -->|1. Save Raw Email| DB[(Supabase DB)]
+        Core -->|2. Request Analysis| AI[AI Service (Python)]
+        AI -->|3. Return Risk Score| Core
+        Core -->|4. Save Results| DB
+    end
+    
+    AI -- Uses --> Ollama[Ollama (Llama 3.1 Model)]
+    AI -- Uses --> Spacy[Spacy (Name Recognition)]
+```
+
+---
+
+## 3. Technology Stack (The Tools We Used)
+
+| Component | Tech Name | Simple Explanation | Why we used it? |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | **React + Vite** | Builds the website users interact with. | Fast, modern, and makes building interactive dashboards easy. |
+| **Backend 1** | **Node.js + Express** | The "Traffic Controller" server. | Good at handling file uploads and talking to databases. |
+| **Backend 2** | **Python + FastAPI** | The "Math/Science" server. | Python is the language of AI. We need it for the heavy lifting. |
+| **AI Model** | **Ollama (Llama 3.1)** | A "Brain in a Box". | It's a smart AI (like ChatGPT) that runs *locally* on your computer, keeping data private. |
+| **NLP Tool** | **Spacy** | A "Highlighter". | Good at finding names, dates, and places instantly. |
+| **Database** | **Supabase** | Cloud Database (PostgreSQL). | secure place to store emails and results. |
+
+---
+
+## 4. Key NLP Techniques (The "Magic" Explained) 🧠
+
+This is the most important part for your review. The system uses **three layers** of intelligence:
+
+### Layer 1: Rule-Based Keyword Scoring (The "Fast Check")
+*   **What it is**: We have lists of "bad words" with scores.
+*   **How it works**:
+    *   "Bomb" = +10 points (High Risk)
+    *   "Bank details" = +6 points (Medium Risk)
+    *   "Urgent" = +3 points (Context Booster)
+*   **Code File**: [backend/ai-service/keyword_scorer.py](file:///d:/mini/forensight-ai/backend/ai-service/keyword_scorer.py)
+*   **Logic**: If the Total Score > 16, it's **HIGH RISK**.
+
+### Layer 2: Named Entity Recognition (NER) (The "Who/Where")
+*   **What it is**: Identifying specific people, organizations, and locations.
+*   **Tool**: `Spacy` (library).
+*   **Why**: Helps investigators answer "Who is involved?" and "Where is this happening?"
+
+### Layer 3: Large Language Model (LLM) Analysis (The "Deep Dive")
+*   **What it is**: We send the email to **Llama 3.1** (running via Ollama).
+*   **Prompt**: We treat the AI like a senior detective. We say: *"Here is an email. Summarize it, tell me if it sounds criminal, and validate my checking."*
+*   **Output**: The AI gives a summary (e.g., "The sender is demanding ransom") and a "Suspicious Intent" explanation.
+
+---
+
+## 5. Folder Structure Walkthrough 📂
+
+If you open the Code Editor (VS Code), here is where things live:
+
+*   **`d:\mini\forensight-ai\`** (Root)
+    *   📁 **`backend/`**
+        *   📁 **`core-service/`** (Node.js) -> Contains [server.ts](file:///d:/mini/forensight-ai/backend/core-service/src/server.ts) (Entry point) and `controllers/` (Business logic).
+        *   📁 **`ai-service/`** (Python) -> Contains [main.py](file:///d:/mini/forensight-ai/backend/ai-service/main.py) (API), [keyword_scorer.py](file:///d:/mini/forensight-ai/backend/ai-service/keyword_scorer.py) (Rules), and [ner.py](file:///d:/mini/forensight-ai/backend/ai-service/ner.py) (Entity extraction).
+    *   📁 **`components/`** (Frontend) -> Dashboards, Charts, File Upload buttons.
+    *   **[App.tsx](file:///d:/mini/forensight-ai/App.tsx)** -> The main frontend application file.
+
+---
+
+## 6. Step-by-Step Data Flow 🔄
+
+1.  **Upload**: User selects a CSV file of emails on the Dashboard.
+2.  **Core Processing**:
+    *   The **Frontend** sends the file to the **Core Service** (`/upload-csv`).
+    *   The **Core Service** reads the file line-by-line using `csv-parser`.
+3.  **Storage (Step 1)**: The raw email is saved to **Supabase** (`emails` table) so we don't lose it.
+4.  **Intelligence Trigger**: The Core Service sends the email text to the **AI Service** (`/analyze`).
+5.  **AI Analysis**:
+    *   **Cleaner**: Removes HTML tags (`<div>`, `<br>`).
+    *   **Scorer**: Runs [keyword_scorer.py](file:///d:/mini/forensight-ai/backend/ai-service/keyword_scorer.py) to get a score (e.g., Score: 18).
+    *   **LLM**: Asks Llama 3.1 to summarize and validate.
+6.  **Storage (Step 2)**: The AI results (Risk: High, Score: 18, Summary: "...") are sent back to Core and saved to **Supabase** (`analysis_results` table).
+7.  **Display**: The Frontend sees the new data and updates the **Risk Gauge** and **Charts**.
+
+---
+
+## 7. Common Review Questions (Q&A Prep) 🙋
+
+**Q: Why do you have two backend services (Node.js AND Python)?**
+> **A:** Node.js is excellent for handling web requests and file uploads (I/O), while Python is the industry standard for AI and NLP. Separating them allows us to use the best tool for each job.
+
+**Q: What is "Ollama"?**
+> **A:** Ollama is a tool that lets us run powerful AI models (like Llama 3) locally on our own machine instead of sending data to OpenAI/Google. This is crucial for *forensic security*—sensitive evidence never leaves our secure server.
+
+**Q: What happens if the AI model makes a mistake?**
+> **A:** That's why we use a "Hybrid Approach". We don't rely *only* on the AI model. We also use hard-coded **Keyword Scoring**. Even if the AI misses a subtle threat, the keyword scorer will catch words like "bomb" or "steal" and flag it.
+
+**Q: How do you calculate the Risk Score?**
+> **A:** It's a weighted sum. High-risk words (violence, drugs) give 10 points. Medium-risk (fraud) give 6. Context words ("urgent", "transfer") add small boosters. >16 is High Risk.
+
+---
+
+## 8. Summary for Presentation
+
+"Forensight AI is a **privacy-first** digital forensic tool. It uses a **hybrid AI approach** combining **rule-based keyword scoring** with **generative AI (Llama 3.1)** to automatically detect, score, and summarize suspicious emails, helping investigators focus on high-priority threats immediately."
+
+---
+
+## 9. Detailed File Breakdown 📝
+
+Here is a "Cheat Sheet" of every important file you might be asked about:
+
+### Backend - AI Service (Python)
+*   **[main.py](file:///d:/mini/forensight-ai/backend/ai-service/main.py)**: The entry point. Receives the email from Core Service and coordinates the analysis.
+*   **[keyword_scorer.py](file:///d:/mini/forensight-ai/backend/ai-service/keyword_scorer.py)**: The rule-book. Contains the lists of words (like "bomb", "bank") and their scores.
+*   **[ner.py](file:///d:/mini/forensight-ai/backend/ai-service/ner.py)**: Uses Spacy to find names of people and places.
+*   **[risk.py](file:///d:/mini/forensight-ai/backend/ai-service/risk.py)**: A simpler version of risk logic, likely used for testing or specific sub-tasks.
+*   **[utils.py](file:///d:/mini/forensight-ai/backend/ai-service/utils.py)**: Cleaning tools. Removes HTML tags from emails so the AI can read them.
+*   **[topics.py](file:///d:/mini/forensight-ai/backend/ai-service/topics.py)**: Wraps the topic modeling logic (BERTopic) to find themes like "Fraud", "Work", etc.
+
+### Backend - Core Service (Node.js)
+*   **[server.ts](file:///d:/mini/forensight-ai/backend/core-service/src/server.ts)**: The main server file. Starts the app and listens for requests.
+*   **[routes/emailRoutes.ts](file:///d:/mini/forensight-ai/backend/core-service/src/routes/emailRoutes.ts)**: The "Menu". Defines what URLs are available (e.g., `/analyze`, `/upload-csv`).
+*   **[controllers/emailController.ts](file:///d:/mini/forensight-ai/backend/core-service/src/controllers/emailController.ts)**: The "Chef". Does the actual work—saving to database, calling AI service, processing bulk uploads.
+*   **[utils/csvProcessor.ts](file:///d:/mini/forensight-ai/backend/core-service/src/utils/csvProcessor.ts)**: The "Translator". Reads CSV files and converts them into a format the system understands.
+
+### Frontend (React)
+*   **[App.tsx](file:///d:/mini/forensight-ai/App.tsx)**: The main container for the website.
+*   **[components/Analyzer.tsx](file:///d:/mini/forensight-ai/components/Analyzer.tsx)**: The main "Work Table". Shows the email list and analysis results.
+*   **[components/Dashboard.tsx](file:///d:/mini/forensight-ai/components/Dashboard.tsx)**: The "Cockpit". Shows high-level stats and charts.
+*   **[components/RiskGauge.tsx](file:///d:/mini/forensight-ai/components/RiskGauge.tsx)**: The "Speedometer". Visualizes the risk score (Low/Med/High).
+*   **[services/apiService.ts](file:///d:/mini/forensight-ai/services/apiService.ts)**: The "Messenger". Frontend code that talks to the Backend APIs.

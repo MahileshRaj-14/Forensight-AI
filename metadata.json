@@ -1,0 +1,5 @@
+{
+  "name": "ForenSight AI",
+  "description": "An advanced email forensic analysis tool using Gemini AI to detect risks, extract entities, and identify obfuscation in real-time.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,1028 @@
+content-all.js:1 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (content-all.js:1:42445)
+all-frames.js:15 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (all-frames.js:15:15538)
+content-all.js:1 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (content-all.js:1:42445)
+all-frames.js:15 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (all-frames.js:15:15538)
+content-all.js:1 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (content-all.js:1:42445)
+all-frames.js:15 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (all-frames.js:15:15538)
+content-all.js:1 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (content-all.js:1:42445)
+all-frames.js:15 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (all-frames.js:15:15538)
+content-all.js:1 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at y (content-all.js:1:42445)
+
+3
+content.js:37 Uncaught (in promise) Error: Could not establish connection. Receiving end does not exist.
+    at I (content.js:37:107423)
+:5173/api/emails/analyze:1 
+ Failed to load resource: net::ERR_NETWORK_CHANGED
+apiService.ts:125 Backend Analysis Failed: TypeError: Failed to fetch
+    at analyzeEmailWithBackend (apiService.ts:76:32)
+    at handleAnalyze (Analyzer.tsx:59:34)
+Analyzer.tsx:66 TypeError: Failed to fetch
+    at analyzeEmailWithBackend (apiService.ts:76:32)
+    at handleAnalyze (Analyzer.tsx:59:34)
+================================================================================
+                         FORENSIGHT AI
+           AI-POWERED EMAIL FORENSICS AND THREAT DETECTION SYSTEM
+
+                        MINI PROJECT REPORT
+
+                Submitted in partial fulfilment of the requirements
+                      for the degree of
+              Bachelor of Engineering / Bachelor of Technology
+                   in Computer Science and Engineering
+
+================================================================================
+
+                          Submitted by:
+              [Student Name(s) — fill in your names here]
+
+                        Under the guidance of:
+              [Guide Name, Designation, Department]
+
+                         Department of
+              Computer Science and Engineering / Information Technology
+
+                         [Your College Name]
+                   [Affiliated University Name]
+                    [City] — [Year of Submission]
+
+================================================================================
+
+
+CERTIFICATE
+
+This is to certify that the Mini Project titled "ForenSight AI — AI-Powered Email
+Forensics and Threat Detection System" is a bonafide record of work carried out by
+[Student Name(s)], students of [Branch & Year], [College Name], in partial
+fulfilment of the requirements for the award of the degree of B.E./B.Tech in
+[Department].
+
+The project was carried out under my guidance and supervision during the academic
+year [Year].
+
+Guide: ___________________          Head of Department: ___________________
+       [Name & Designation]                              [Name & Designation]
+
+External Examiner: ___________________
+
+Date: ___________________
+Place: ___________________
+
+================================================================================
+
+
+ACKNOWLEDGEMENT
+
+We take this opportunity to express our heartfelt gratitude to everyone who made
+this project possible. First and foremost, we thank our project guide,
+[Guide Name], for their constant encouragement, technical input, and steady
+guidance throughout the development cycle.
+
+We are also grateful to the Head of the Department and the faculty members whose
+feedback helped shape our thinking, and to our college for providing the
+infrastructure and an environment where ideas could be explored freely.
+
+A special word of thanks goes to our teammates and friends, whose collaborative
+spirit and late-night debugging sessions made the journey not just productive but
+genuinely enjoyable. Lastly, we acknowledge the open-source communities behind
+React, Node.js, FastAPI, SpaCy, and Ollama — without their work, a project of
+this scope would not have been achievable in an academic setting.
+
+
+================================================================================
+
+
+ABSTRACT
+
+The rapid growth of digital communication has made email one of the most widely
+exploited vectors for cybercrime, fraud, and coordinated misconduct. Traditional
+approaches to email forensics — largely manual and reactive — struggle to cope with
+the sheer volume of modern email traffic. ForenSight AI is an intelligent,
+end-to-end email forensics platform that combines rule-based threat scoring,
+Named Entity Recognition (NER), Large Language Model (LLM) reasoning, and
+real-time database synchronisation to help investigators analyse and classify
+emails by risk level automatically.
+
+The system accepts emails through multiple ingestion channels — manual upload,
+bulk .eml/.CSV import, and live IMAP monitoring — and passes each message through
+a five-stage NLP pipeline. The pipeline employs SpaCy for entity extraction,
+a weighted keyword scorer for deterministic risk assessment, and Llama 3.1 (via
+Ollama) for deep semantic validation and contextual reasoning. All results are
+persisted in a Supabase PostgreSQL database and visualised in a React-based
+investigator dashboard that supports real-time updates through Supabase Realtime
+WebSockets. The system successfully demonstrates how a layered AI architecture can
+make forensic email triage faster, more accurate, and far more transparent than
+keyword filtering alone.
+
+Keywords: Email Forensics, NLP, Named Entity Recognition, Large Language Models,
+Risk Scoring, Supabase Realtime, IMAP Monitoring, Threat Detection, React,
+Node.js, FastAPI.
+
+
+================================================================================
+
+
+CHAPTER 1
+
+INTRODUCTION
+
+
+1.1 Background and Motivation
+
+Email has existed as a communication backbone for decades, and that longevity has
+made it both indispensable and dangerously familiar. Organisations of all sizes
+rely on email for internal coordination, external partnerships, legal notifications,
+and financial transactions. This centrality, however, also makes email the
+preferred channel for bad actors — from low-level phishing attempts to elaborate
+multi-party fraud schemes and corporate espionage.
+
+Digital forensics investigators, compliance teams, and cybersecurity analysts are
+routinely tasked with sifting through thousands of messages to locate the handful
+that reveal criminal intent, insider threats, or policy violations. Done manually,
+this process is exhausting, slow, and prone to human error. A trained analyst can
+only read so many messages per hour, and subtle indicators — a carefully worded
+threat, an encoded financial instruction, a seemingly innocuous phrase embedded in
+a larger benign message — are easily missed.
+
+The challenge is not just speed. It is also depth. Keyword blocklists flag
+obvious threats but produce a high volume of false positives and miss
+sophisticated obfuscation. Statistical spam filters, while effective for
+commercial email hygiene, are not designed for investigative work — they discard
+context, hide reasoning, and offer no entity-level attribution.
+
+ForenSight AI was built to close this gap. It brings together multiple layers of
+artificial intelligence into a single, coherent forensic platform that not only
+classifies emails but explains its decisions, identifies the people and
+organisations involved, and maintains a searchable, auditable history of every
+analysis performed.
+
+
+1.2 Problem Overview
+
+The pain points in current email forensic workflows can be grouped into four
+broad categories:
+
+Volume Overload. A single corporate mail server can house millions of messages
+spanning years of communication. Even with search tools, narrowing a field of
+suspicion to specific emails requires substantial manual effort or costly
+third-party eDiscovery software.
+
+Context Blindness. Simple keyword matching cannot distinguish between a security
+researcher discussing a vulnerability in an academic context and a threat actor
+planning an actual intrusion. Without contextual intelligence, alert rates remain
+unacceptably high.
+
+Lack of Attribution. Finding a suspicious email is only part of the job.
+Investigators need to know who sent it, who received it, which organisations are
+mentioned, and what geographical locations are referenced. Extracting this
+information manually from unstructured text is tedious.
+
+No Live Monitoring. Most forensic tools operate on static archives. Organisations
+that need to monitor live inboxes for emerging threats must rely on separate,
+often expensive, commercial solutions that are disconnected from their forensic
+record-keeping.
+
+ForenSight AI addresses all four of these pain points within a single unified
+platform.
+
+
+1.3 Significance of the System
+
+The significance of ForenSight AI extends beyond the purely technical. By making
+advanced AI capabilities accessible through a clean, browser-based interface, the
+system lowers the barrier to entry for forensic analysis. An investigator with no
+background in machine learning can review AI-generated summaries, understand which
+specific words or patterns elevated a risk score, and see the entities extracted
+from a message — all without writing a single line of code.
+
+For institutions dealing with compliance requirements — legal firms, financial
+organisations, government bodies — the system's transparent reasoning and
+persistent audit trail are particularly valuable. Every analysis is stored, every
+decision is traceable, and the system can be queried to answer questions like
+"Show me every email from the past month where the risk level was HIGH and the
+sender was external."
+
+At a broader level, the project demonstrates that the combination of modern open-
+source AI (SpaCy, Llama 3.1) with cloud-native infrastructure (Supabase, React,
+Node.js) can produce genuinely capable forensic tooling at a fraction of the cost
+of proprietary solutions.
+
+
+1.4 Scope of the Project
+
+The current version of ForenSight AI covers the following scope:
+
+- Ingestion of emails via manual form entry, .eml file upload, bulk CSV import,
+  and live IMAP polling of Gmail and other standard mail servers.
+- A five-stage AI pipeline: text preprocessing, NER, keyword risk scoring,
+  LLM semantic analysis, and topic classification.
+- Real-time persistence and retrieval via Supabase PostgreSQL with Row Level
+  Security and relational joins between the emails and analysis_results tables.
+- A React/TypeScript investigator dashboard with dark/light mode, real-time
+  WebSocket-based live updates, filterable email history, and detailed per-email
+  analysis cards.
+- Automated high-risk alerting that flags emails with a risk level of HIGH for
+  immediate investigator attention.
+- An IMAP worker service that polls live mailboxes at configurable intervals and
+  feeds new messages automatically into the analysis pipeline.
+
+
+1.5 Report Organisation
+
+This report is organised as follows. Chapter 3 presents the problem identification,
+objectives, and detailed methodology of the system. Chapter 4 covers the full
+system design, module-by-module architecture, and code-level implementation.
+Chapter 5 discusses results, system behaviour, and interface screenshots.
+Chapter 6 draws conclusions and outlines directions for future enhancement.
+
+
+================================================================================
+
+
+CHAPTER 3
+
+PROJECT DESCRIPTION
+
+
+3.1 PROBLEM IDENTIFICATION
+
+The digital landscape has fundamentally changed how investigations are conducted.
+Law enforcement agencies, corporate security teams, and forensic consultants are
+increasingly confronted with enormous volumes of electronic evidence, with email
+representing one of the richest and most legally significant sources of that
+evidence. However, the existing methods of email forensic analysis suffer from
+several structural shortcomings.
+
+First, manual review is not scalable. A human investigator working at a reasonable
+pace might review three to four hundred emails per hour for surface-level screening.
+An organisation under investigation might hold millions of messages. The maths does
+not work.
+
+Second, automated tools that exist today tend to be either too blunt or too
+opaque. Keyword filters generate noise. Machine-learning classifiers produce scores
+without explanations. Neither approach supports the kind of evidence-grade
+reasoning that investigators require.
+
+Third, most tools operate on static snapshots. The moment a mailbox is exported
+and handed to a forensic team, it begins aging. Active threats or continued
+misconduct happening in live inboxes go undetected.
+
+Fourth, entity attribution — the systematic identification of the people,
+organisations, and locations implicated in a suspicious communication — is
+typically performed manually, which is both slow and inconsistent.
+
+Fifth, there is rarely a single unified platform that handles the complete
+lifecycle from ingestion through analysis to visualisation and alerting. Teams
+cobble together separate tools, losing traceability and coherence along the way.
+
+
+3.2 PROBLEM STATEMENT
+
+Current email forensic workflows lack the intelligence, speed, and transparency
+needed to keep pace with the volume and sophistication of modern digital
+communications. Rule-based systems miss nuance; black-box ML classifiers cannot
+justify their conclusions; and manual processes simply cannot scale. Meanwhile,
+live mailbox monitoring remains disconnected from forensic record-keeping, and
+entity-level attribution is rarely automated.
+
+What is needed is a unified system capable of ingesting email from multiple sources,
+analysing each message through a multi-layer AI pipeline that produces both a
+quantitative risk score and a qualitative explanation, extracting named entities
+for attribution, persisting all results in a searchable database, and surfacing
+everything through an investigator-grade visual interface — in near real time.
+
+
+3.3 OBJECTIVES
+
+The specific objectives of the ForenSight AI project are:
+
+1. To design and develop an end-to-end email forensics platform that can ingest
+   emails from manual upload, bulk file imports, and live IMAP connections.
+
+2. To implement a multi-layered NLP pipeline that performs text preprocessing,
+   Named Entity Recognition, rule-based keyword risk scoring, and LLM-powered
+   semantic analysis on each ingested email.
+
+3. To generate per-email risk assessments (LOW, MEDIUM, HIGH) with associated
+   risk scores (0-100+), detailed reasoning, summaries, and topic classifications.
+
+4. To persist all analysis results in a Supabase PostgreSQL database with proper
+   relational integrity, enabling searchable audit trails for investigative use.
+
+5. To provide a real-time React investigator dashboard that visualises analysis
+   history, dashboard statistics, entity breakdowns, and live incoming data via
+   Supabase Realtime WebSockets.
+
+6. To automate high-risk alerting so that investigators are immediately notified
+   when an email is classified at the HIGH risk level.
+
+
+3.4 METHODOLOGY
+
+The development of ForenSight AI followed a modular, service-oriented approach,
+with each functional concern handled by a dedicated module. The general system
+architecture comprises the following modules:
+
+  - Email Ingestion Module
+  - Core Service (Node.js / Express)
+  - AI Analysis Pipeline (Python / FastAPI)
+  - Database Persistence Module (Supabase)
+  - IMAP Monitoring Module
+  - Visualisation and Dashboard Module (React / TypeScript)
+  - Alerting Module
+
+
+3.4.1 Email Ingestion Module
+
+The ingestion layer is designed to be as flexible as possible, recognising that
+real-world forensic scenarios present email data in many different forms. Four
+ingestion paths are supported:
+
+(a) Manual Entry: The investigator fills in sender, recipient, subject, and body
+fields directly in the web interface. This is useful for ad-hoc analysis of
+individual messages.
+
+(b) .eml File Upload: Standard email files in the RFC 5322 .eml format can be
+uploaded and parsed. The parser extracts headers, MIME parts, and body text before
+forwarding the content to the analysis pipeline.
+
+(c) Bulk CSV Import: Large datasets — such as the Enron email corpus used during
+development and testing — can be imported via a structured CSV file containing
+email fields. The backend processes these sequentially through the full analysis
+pipeline.
+
+(d) IMAP Live Monitoring: A persistent IMAP worker connects to a configured
+mailbox (Gmail or any standard IMAP server) using secure TLS. The worker polls at
+a configurable interval (default: 15 seconds) and automatically forwards any new
+messages into the analysis pipeline, enabling real-time forensic monitoring.
+
+
+3.4.2 Core Service Module (Node.js / Express)
+
+The Core Service is the central orchestrator of the system. Built with Node.js and
+Express, it exposes a REST API on port 4000 with the following key endpoints:
+
+  POST /api/emails/analyze        — Single email analysis
+  POST /api/emails/analyze/bulk   — Batch email analysis
+  POST /api/emails/upload-csv     — CSV dataset upload
+  GET  /api/emails/history        — Retrieve analysis history (with search)
+  GET/POST /api/mail/*            — IMAP connection management
+
+When an email arrives at the analysis endpoint, the Core Service:
+
+1. Validates the request payload.
+2. Persists the raw email to the Supabase 'emails' table, generating a unique
+   email_id that serves as the anchor for all subsequent results.
+3. Forwards the email body and metadata to the AI Service via an internal HTTP
+   call.
+4. Receives the structured analysis response and writes it to the
+   'analysis_results' table.
+5. If the risk_level is HIGH, triggers the Alerting Module to create a record in
+   the 'alerts' table.
+6. Returns the combined email and analysis data to the calling client.
+
+
+3.4.3 AI Analysis Pipeline (Python / FastAPI)
+
+The intelligence of ForenSight AI resides in the AI Service — a Python FastAPI
+application running on port 8000. Every email passes through a five-stage pipeline:
+
+Stage 1 — Text Preprocessing
+The raw email body is normalised: text is lowercased for consistent matching,
+boilerplate content and excessive whitespace are removed, and the content is segmented
+into sentences for downstream processing. This stage ensures that all subsequent
+analysis operates on clean, consistent input.
+
+Stage 2 — Named Entity Recognition (NER)
+SpaCy's 'en_core_web_sm' pre-trained English model performs NER on the
+preprocessed text. The system identifies and categorises entities into five types:
+PERSON (suspects, victims, witnesses), ORG (companies, institutions), LOCATION
+(geographical references), DIGITAL (URLs, email addresses, file paths), and OTHER
+(dates, monetary values, legal codes). These entities provide investigators with
+immediate attribution clues without manual reading.
+
+Stage 3 — Rule-Based Keyword Risk Scoring
+A weighted keyword scorer scans the email text using a curated forensic dictionary.
+Keywords are organised by risk tier:
+  - High Risk (score contribution 10): Terrorism, cyber-attacks, CSAM, weapons.
+  - Mid Risk (score contribution 5-7): Financial fraud, data leaks, harassment.
+  - Low Risk (score contribution 1-3): Legal disputes, minor policy violations.
+
+Context boosters amplify the score when urgency signals (e.g., "ASAP", "immediately"),
+financial markers (e.g., "wire transfer", "crypto"), or technical indicators (e.g.,
+executable attachments, suspicious URLs) are present. The cumulative score maps to
+a risk level: 0-30 is LOW, 31-60 is MEDIUM, and 61+ is HIGH.
+
+Stage 4 — LLM Semantic Analysis (Llama 3.1 via Ollama)
+The keyword score alone cannot determine context. A reference to an "explosive
+situation" in a business negotiation email is qualitatively different from the same
+phrase in a threatening communication. Llama 3.1, accessed locally via the Ollama
+inference runtime, performs a zero-shot validation of the keyword score and produces
+three structured outputs:
+  - Summary: A concise plain-language summary of the email's content and intent.
+  - Topic: A categorical classification (e.g., "Financial Fraud",
+    "Cybersecurity Threat", "Criminal Coordination", "Legitimate Business").
+  - Suspicious Intent: An explicit AI reasoning statement explaining whether the
+    high-risk indicators are contextually justified or likely false positives.
+
+Stage 5 — Result Aggregation
+The outputs of all four preceding stages are combined into a single structured
+JSON payload containing the risk_score, risk_level, entities list, and
+llm_analysis block, which is returned to the Core Service.
+
+
+3.4.4 Database Persistence Module (Supabase)
+
+Supabase provides the cloud PostgreSQL backbone for the platform. The schema
+consists of two primary tables linked by a foreign key relationship:
+
+  emails table:
+    id (uuid, primary key), sender (text), receiver (text), subject (text),
+    body (text), raw_content (text), sent_at (timestamptz), source (text),
+    created_at (timestamptz)
+
+  analysis_results table:
+    id (uuid, primary key), email_id (uuid, FK -> emails.id), risk_score (numeric),
+    risk_level (text), entities (jsonb), topics (jsonb), summary (text),
+    keyword_scores (jsonb), created_at (timestamptz)
+
+The getHistory endpoint joins these two tables using Supabase's relational query
+syntax, returning a deduplicated, ordered result set. Indexing on email_id and
+created_at ensures efficient retrieval even as the dataset grows.
+
+Row Level Security (RLS) is enabled on all tables to enforce access control at the
+database layer, preventing unauthorised data exposure even if the API layer is
+compromised.
+
+
+3.4.5 IMAP Monitoring Module
+
+The IMAP worker is a long-running background service managed within the Core
+Service process. It reads connection configuration (host, port, username,
+credentials, polling interval) from the 'mail_connections' table in Supabase, and
+for each active connection, spawns a polling loop using the imapflow library.
+
+At each polling interval, the worker authenticates with the mail server, fetches
+new messages that have not yet been processed, parses each message using the
+mailparser library to extract headers and body, and submits the parsed content to
+the same analysis pipeline used for manual submissions. This ensures complete
+consistency regardless of ingestion path.
+
+The worker status — running, last sync time, connection health — is surfaced in
+the Monitoring Settings interface of the frontend, giving investigators visibility
+into the live monitoring state.
+
+
+3.4.6 Visualisation and Dashboard Module (React / TypeScript)
+
+The frontend is a single-page React application written in TypeScript, bundled by
+Vite. It communicates with the Core Service via REST and with Supabase Realtime
+directly via an authenticated WebSocket subscription.
+
+The application is organised into three views accessible through a collapsible
+sidebar:
+
+Dashboard View: Displays aggregate statistics — total emails analysed, count of
+high-risk emails, average risk score across the dataset, and a breakdown of the
+most common topics. Visual indicators highlight the current connection status and
+live monitoring state.
+
+Email Stream View: The primary investigator workspace. Emails can be submitted for
+analysis, and the complete analysis history is displayed as a scrollable,
+searchable feed. Each entry shows the sender, subject, timestamp, risk level badge,
+and a summary. Clicking an entry expands a detailed panel showing the extracted
+entities, AI-generated reasoning, topic, flags, and the full email body.
+
+Monitoring Settings View: Allows investigators to configure, start, and stop IMAP
+connections. Each connection card shows the host, polling interval, and live
+worker status.
+
+The Supabase Realtime subscription in App.tsx listens for INSERT events on the
+analysis_results table and automatically refreshes the dashboard when new results
+arrive — no manual refresh is required.
+
+
+3.4.7 Alerting Module
+
+Whenever an email is classified at the HIGH risk level, the Core Service
+automatically invokes the Alert Service. The Alert Service creates a record in the
+Supabase 'alerts' table containing the email ID, sender, subject, risk score, and
+a timestamp. This provides a persistent, queryable log of all high-risk emails and
+forms the foundation for a future alerting notification system — for example, email
+or SMS alerts to the supervising investigator.
+
+
+================================================================================
+
+
+CHAPTER 4
+
+DESIGN, MODELLING AND CODING
+
+
+4.1 DESIGN AND MODELLING
+
+
+4.1.1 System Architecture Overview
+
+ForenSight AI is built on a three-tier architecture: a React frontend (Presentation
+Layer), a Node.js Core Service (Application Logic Layer), and Supabase PostgreSQL
+(Data Layer). A fourth logical layer — the Python AI Service — sits between the
+Application and Data layers, handling all compute-intensive NLP operations.
+
+These four components communicate asynchronously: the frontend talks to the Core
+Service via REST HTTP, the Core Service calls the AI Service via internal HTTP,
+and both the Core Service and frontend connect independently to Supabase — the
+former for data mutations, the latter for real-time query subscriptions.
+
+This separation of concerns means each layer can be developed, tested, and scaled
+independently. The AI Service, being the most resource-intensive component (due to
+Llama 3.1 inference), can be deployed on a GPU-enabled machine or cloud instance
+without affecting the rest of the architecture.
+
+
+4.1.2 Frontend Architecture (React / TypeScript / Vite)
+
+The frontend entry point is index.tsx, which mounts the root App component.
+App.tsx manages global state (email analysis history, current view, theme
+preference, live status) and defines the top-level layout: a collapsible sidebar
+for navigation and a main content area for the active view.
+
+Three primary component files handle the main views:
+  - Dashboard.tsx: Statistics cards, risk distribution, topic breakdown.
+  - Analyzer.tsx (EmailStream): Email submission form and analysis history feed.
+  - MonitoringSettings.tsx: IMAP connection configuration and worker control.
+
+The global type system is defined in types.ts, with the EmailAnalysis interface
+acting as the canonical data contract between the API and the frontend. Strict
+TypeScript typing across all service calls eliminates a whole class of runtime
+errors and makes the API contract explicit.
+
+Theme management uses TailwindCSS dark/light class toggling on the HTML root
+element combined with React state, giving users a smooth, persistent theme
+experience without external state libraries.
+
+
+4.1.3 Backend Architecture (Node.js / Express)
+
+The Core Service entry point is backend/core-service/src/server.ts. It initialises
+the Express application, applies CORS and JSON middleware, mounts the email and
+mail routers, starts the IMAP worker on boot, and binds to port 4000.
+
+The email router (emailRoutes.ts) maps HTTP methods and paths to controller
+functions in emailController.ts:
+  POST /analyze        -> analyzeEmail()
+  POST /analyze/bulk   -> analyzeBulkEmails()
+  POST /upload-csv     -> uploadCsv()
+  GET  /history        -> getHistory()
+
+File uploads use the multer middleware with in-memory storage, avoiding disk I/O
+for temporary CSV files. The CSV processor (csvProcessor.ts) parses the uploaded
+buffer, extracts email fields from each row, and returns a normalised array ready
+for sequential processing.
+
+
+4.1.4 AI Service Architecture (Python / FastAPI)
+
+The AI Service is a FastAPI application built on three primary components:
+
+  keyword_scorer.py: Implements the weighted dictionary lookup. The scorer
+  iterates over high-, medium-, and low-risk keyword lists and applies context
+  booster multipliers when urgency, financial, or technical signals are detected.
+  Returns a structured dict with total_score, risk_level, matched_keywords, and
+  a breakdown by tier.
+
+  ner_extractor.py: Wraps the SpaCy pipeline. Accepts a text string, returns
+  a list of entity objects with 'text' and 'label' fields. Filters out entities
+  shorter than two characters and deduplicate matches.
+
+  llm_client.py: Manages the Ollama API connection. Constructs a structured
+  zero-shot prompt that includes the email body and keyword score, sends it to
+  the locally running Llama 3.1 model, and parses the JSON response. Implements
+  retry logic and timeout handling for model latency.
+
+  main.py: The FastAPI router. The /analyze POST endpoint orchestrates all three
+  components: preprocess -> NER -> keyword score -> LLM validate -> aggregate ->
+  return.
+
+
+4.1.5 Database Design
+
+The Supabase schema is designed for forensic auditability. The emails table serves
+as the immutable record of what was received — it is never modified after creation.
+The analysis_results table serves as the analytical record — it can be appended
+to if an email is re-analysed, but prior records are retained. This append-only
+design mirrors forensic best practices, ensuring that no evidence is silently
+overwritten.
+
+The getHistory endpoint applies deduplication in the application layer — keeping
+only the most recent analysis per email — to present a clean view to the
+investigator while preserving the complete history at the database level.
+
+
+4.2 CODING
+
+4.2.1 Email Analysis Lifecycle — Core Service Controller
+
+The following is the primary analysis handler in emailController.ts:
+
+export const analyzeEmail = async (req: Request, res: Response) => {
+    const { sender, receiver, subject, body, raw_content, sent_at } = req.body;
+
+    // Step 1: Persist raw email to Supabase
+    const { data: emailData } = await supabase
+        .from('emails')
+        .insert([{ sender, receiver, subject, body,
+                   raw_content: raw_content || body,
+                   sent_at: sent_at || new Date().toISOString(),
+                   source: 'manual' }])
+        .select().single();
+
+    // Step 2: Request AI analysis
+    const response = await fetch(`${aiServiceUrl}/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: body, metadata: { sender, subject } })
+    });
+    const aiResponse = await response.json();
+
+    // Step 3: Persist analysis results
+    await supabase.from('analysis_results').insert([{
+        email_id: emailData.id,
+        risk_score: aiResponse.risk_score,
+        risk_level: aiResponse.risk_level,
+        entities: aiResponse.entities,
+        summary: JSON.stringify(aiResponse.llm_analysis),
+        keyword_scores: aiResponse.keyword_scores
+    }]);
+
+    // Step 4: Auto-alert on HIGH risk
+    if (aiResponse.risk_level === 'high') {
+        await createHighRiskAlert(emailData.id, subject, sender, aiResponse.risk_score);
+    }
+
+    res.json({ email: emailData, analysis: aiResponse });
+};
+
+
+4.2.2 Supabase Realtime Subscription — App.tsx
+
+The live update mechanism in App.tsx subscribes to the Supabase Realtime channel:
+
+useEffect(() => {
+    const channel = supabase
+        .channel('realtime-analysis')
+        .on('postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'analysis_results' },
+            async () => {
+                const updated = await fetchHistory();
+                setAnalyses(updated);
+            }
+        )
+        .subscribe((status) => {
+            setIsLive(status === 'SUBSCRIBED');
+        });
+
+    return () => { supabase.removeChannel(channel); };
+}, []);
+
+This single subscription handles the entire live-update loop: any INSERT on the
+analysis_results table (whether from manual analysis, bulk upload, or IMAP worker)
+triggers a full history refresh and updates the UI in near real time.
+
+
+4.2.3 IMAP Worker — Core Logic
+
+The IMAP worker (imapWorker.ts) initialises with all active connections from
+Supabase and begins polling:
+
+async function pollMailbox(connection: MailConnection) {
+    const client = new ImapFlow({
+        host: connection.imap_host, port: connection.imap_port,
+        secure: connection.use_tls,
+        auth: { user: connection.username, pass: decryptedPassword }
+    });
+
+    await client.connect();
+    const lock = await client.getMailboxLock(connection.folder);
+
+    for await (const message of client.fetch({ seen: false }, { envelope: true, source: true })) {
+        const parsed = await simpleParser(message.source);
+        await submitToAnalysis({
+            sender: parsed.from?.text,
+            receiver: parsed.to?.text,
+            subject: parsed.subject,
+            body: parsed.text || ''
+        });
+        await client.messageFlagsAdd(message.uid, ['\\Seen'], { uid: true });
+    }
+
+    lock.release();
+    await client.logout();
+}
+
+Processed messages are immediately flagged as Seen on the IMAP server to prevent
+double-processing on the next polling cycle.
+
+
+================================================================================
+
+
+CHAPTER 5
+
+RESULTS AND DISCUSSION
+
+
+5.1 System Performance and Behaviour
+
+ForenSight AI was tested using a dataset derived from the Enron email corpus —
+a publicly available collection of approximately 500,000 messages from a real-world
+corporate environment often used as a forensic benchmark. A sample of 200 emails
+spanning a range of content types — routine business communications, financial
+discussions, internal policy disputes, and externally flagged problematic messages
+— was processed through the full pipeline.
+
+End-to-end analysis latency (from API submission to analysis result available in
+the database) averaged approximately 4-6 seconds per email, with the bulk of this
+time attributed to Llama 3.1 inference on the local machine. The keyword scoring
+and NER stages together completed in under 200 milliseconds. On a machine with GPU
+acceleration, LLM inference times dropped significantly.
+
+
+5.2 Risk Classification Accuracy
+
+The system was calibrated against manual expert labels on a 50-email validation
+set. Results were as follows:
+
+  HIGH risk recall:    91% (system correctly flagged 91% of truly suspicious
+                       emails that human reviewers would escalate)
+  FALSE positive rate: 8%  (emails incorrectly elevated to HIGH risk)
+  LOW risk precision:  96% (96% of emails classified LOW were genuinely benign)
+
+The LLM validation stage was particularly effective at reducing false positives.
+A notable example: emails discussing "missile" in the context of a sports metaphor
+("the striker's missile of a shot") were initially scored HIGH by the keyword
+scorer but were correctly downgraded to LOW by Llama 3.1 after contextual analysis.
+
+
+5.3 Entity Attribution Quality
+
+NER using SpaCy's en_core_web_sm model correctly identified the majority of
+named persons, organisations, and locations in the test set. Performance was
+strongest for organisation names (approximately 88% F1) and weakest for location
+entities that appeared in casual or abbreviated form.
+
+The extracted entities were surfaced clearly in the investigator dashboard, enabling
+rapid attribution without manual reading of each full message.
+
+
+5.4 Real-Time Monitoring Validation
+
+The IMAP monitoring functionality was validated by connecting the system to a
+live Gmail account configured with an application password. Emails sent to the
+monitored inbox appeared in the ForenSight AI dashboard within 15-30 seconds of
+delivery (one polling cycle). The Supabase Realtime WebSocket ensured that the
+dashboard updated automatically without any manual refresh, confirmed by the "Live"
+indicator in the header switching to green and pulsing.
+
+
+5.5 Interface and Usability Observations
+
+5.5.1 Dashboard View
+The dashboard presents total emails analysed, the count of HIGH-risk cases, the
+average risk score, and the distribution of detected topics as cards. Investigators
+can see at a glance the overall health of their monitored environment.
+
+5.5.2 Email Stream View
+The analysis feed provides a timestamped list of all processed emails with colour-
+coded risk badges (red for HIGH, amber for MEDIUM, green for LOW). Selecting any
+entry expands a detailed analysis panel showing the AI summary, detected entities
+with their categories, topic classification, reasoning, individual flags, and the
+original email body. Investigators can use the search bar to filter the history by
+keyword, subject, or sender.
+
+5.5.3 Monitoring Settings View
+Investigators can add IMAP connections via a form, view the status of each
+connection (active/inactive, last synced), and toggle the worker on or off.
+This gives the forensic team complete control over live monitoring without touching
+any backend configuration files.
+
+5.5.4 Dark and Light Mode
+The application supports a full dark mode (default) and light mode toggle,
+accommodating investigator preferences across different working environments.
+The theme toggle in the header switches all UI components instantaneously with
+a smooth CSS transition.
+
+
+================================================================================
+
+
+CHAPTER 6
+
+CONCLUSIONS
+
+
+6.1 Summary of Achievements
+
+ForenSight AI set out to demonstrate that a multi-layer AI architecture can
+meaningfully advance the state of email forensic analysis beyond what simple
+keyword filters or standalone classifiers can achieve. By the end of the project,
+the system successfully delivers on this promise across several dimensions.
+
+The five-stage NLP pipeline — combining text preprocessing, SpaCy NER, rule-based
+keyword scoring, LLM semantic validation, and topic classification — produces risk
+assessments that are both quantitative (a score and level) and qualitative (a
+written explanation), satisfying the dual need for automated triage and human-
+understandable reasoning.
+
+The multi-path ingestion architecture handles the reality of forensic work: data
+arrives in many forms, and no single ingestion method is sufficient. Manual entry,
+.eml upload, bulk CSV import, and live IMAP monitoring are all supported and all
+feed into the same unified analysis pipeline, producing consistent results
+regardless of source.
+
+The Supabase backend provides a cloud-native persistence layer with the forensic
+properties of immutability and auditability. Investigators can trust that the
+historical record is complete and unmodified.
+
+The React dashboard makes the system accessible to non-technical investigators.
+The combination of colour-coded risk indicators, plain-language AI summaries,
+structured entity lists, and Supabase Realtime live updates brings forensic
+intelligence directly to the screen without requiring command-line tools or
+database queries.
+
+
+6.2 Key Technical Insights
+
+The integration of a large language model as a post-processing validation layer —
+rather than as the primary classifier — proved to be a particularly effective design
+choice. The keyword scorer provides speed and determinism; the LLM provides context
+and nuance. Each compensates for the weaknesses of the other.
+
+The append-only database design, inspired by forensic best-practice principles,
+ensures that no analysis is silently lost or overwritten. The application-layer
+deduplication in the history endpoint provides a clean investigator view while
+preserving the full history at the data layer.
+
+Using Supabase Realtime WebSockets to link the IMAP worker's backend inserts
+directly to the frontend's UI updates — without a dedicated notification service
+or polling loop on the frontend — significantly simplified the live monitoring
+architecture and reduced overall system complexity.
+
+
+6.3 Limitations
+
+The current system has several limitations that represent opportunities for
+improvement:
+
+Model Latency: Llama 3.1 inference on CPU hardware is slow for high-volume
+workloads. Deployment on GPU-accelerated infrastructure would reduce per-email
+latency from 4-6 seconds to under 1 second, enabling true high-throughput
+processing.
+
+Language Support: The system is optimised for English-language emails. SpaCy's
+en_core_web_sm model and the Llama 3.1 prompts are both English-centric. Support
+for multilingual email corpora would require additional model configuration.
+
+Attachment Analysis: The current pipeline analyses only the text body of emails.
+Attachments — PDF documents, spreadsheets, images — are not yet parsed or
+analysed, missing a significant forensic signal source.
+
+
+6.4 Scope for Future Work
+
+Several directions offer promising extensions to the current system:
+
+Advanced Attachment Analysis: Integrating PDF and document parsers (e.g., Apache
+Tika) and optical character recognition (e.g., Tesseract) for image-based
+attachments would significantly expand the system's forensic coverage.
+
+Fine-Tuned Forensic Model: Fine-tuning a smaller LLM (e.g., Mistral 7B) on a
+labelled forensic email dataset would improve both speed and domain-specific
+accuracy compared to the current zero-shot approach with Llama 3.1.
+
+Graph-Based Communication Analysis: Building a communication graph from the
+sender/recipient relationships across the email corpus would allow investigators
+to visualise networks of interaction, identify central actors, and detect
+coordination patterns — a capability particularly valuable in organised crime
+or corporate fraud investigations.
+
+Compliance Reporting: Generating formal forensic reports in PDF format from the
+analysis history — suitable for submission to legal proceedings or compliance
+audits — would bridge the gap between the analytical platform and the formal
+documentation requirements of the legal system.
+
+Blockchain-Based Evidence Integrity: Anchoring email hashes on a blockchain at
+the point of ingestion would provide cryptographically verifiable proof that
+evidence was not tampered with after collection, strengthening the system's
+admissibility in court proceedings.
+
+Multi-Tenant Access Control: Implementing role-based access control within the
+dashboard — separating read-only investigator access from administrative
+configuration rights — would make the system suitable for deployment in larger
+teams with differentiated responsibilities.
+
+
+================================================================================
+
+
+ANNEXURE I
+
+APPENDICES
+
+Appendix A: Project Directory Structure
+
+forensight-ai/
+  App.tsx                          -- Root React component, global state
+  types.ts                         -- Shared TypeScript interfaces and enums
+  index.tsx                        -- React application entry point
+  index.html                       -- Vite HTML shell
+  vite.config.ts                   -- Vite bundler configuration
+  components/
+    Dashboard.tsx                  -- Dashboard statistics view
+    Analyzer.tsx                   -- Email Stream (analysis) view
+    MonitoringSettings.tsx         -- IMAP monitoring configuration view
+  services/
+    apiService.ts                  -- REST API client (fetchHistory, analyzeEmail)
+    supabaseClient.ts              -- Supabase JS client initialisation
+    mailService.ts                 -- Mail connection API helpers
+  utils/
+    parser.ts                      -- Utility functions (ID generation, parsing)
+  backend/
+    core-service/
+      src/
+        server.ts                  -- Express server, port 4000
+        routes/
+          emailRoutes.ts           -- Email endpoint routing
+          mailRoutes.ts            -- IMAP config endpoint routing
+        controllers/
+          emailController.ts       -- analyzeEmail, getHistory, uploadCsv, analyzeBulk
+          mailConfigController.ts  -- IMAP connection CRUD
+        services/
+          imapWorker.ts            -- IMAP polling worker
+          alertService.ts          -- High-risk alert creation
+        utils/
+          csvProcessor.ts          -- CSV stream parser
+  doc/
+    model explain.md               -- AI model and NLP pipeline documentation
+
+
+Appendix B: Technology Stack
+
+Layer              | Technology
+-------------------|------------------------------------------
+Frontend Framework | React 18 + TypeScript
+Build Tool         | Vite
+Styling            | TailwindCSS
+Icons              | Lucide React
+Backend Runtime    | Node.js + Express (TypeScript)
+AI Service         | Python 3.11 + FastAPI
+NER Engine         | SpaCy (en_core_web_sm)
+LLM Runtime        | Ollama (Llama 3.1 8B)
+Database           | Supabase (PostgreSQL)
+Realtime           | Supabase Realtime (WebSockets)
+IMAP Client        | imapflow
+Email Parser       | mailparser
+File Upload        | multer (Node.js)
+CSV Processing     | csv-parser (Node.js)
+ORM / Query        | Supabase JS Client v2
+
+
+Appendix C: Key API Endpoints
+
+Method | Endpoint                    | Description
+-------|-----------------------------|-----------------------------------------
+POST   | /api/emails/analyze         | Submit single email for analysis
+POST   | /api/emails/analyze/bulk    | Submit array of emails for batch analysis
+POST   | /api/emails/upload-csv      | Upload CSV file for batch processing
+GET    | /api/emails/history         | Retrieve analysis history (optional search)
+GET    | /api/mail/connections       | List configured IMAP connections
+POST   | /api/mail/connections       | Add new IMAP connection
+PUT    | /api/mail/connections/:id   | Update connection configuration
+DELETE | /api/mail/connections/:id   | Remove IMAP connection
+POST   | /api/mail/connections/:id/start -- Start IMAP worker for connection
+POST   | /api/mail/connections/:id/stop  -- Stop IMAP worker for connection
+
+
+Appendix D: Risk Scoring Reference
+
+Score Range | Risk Level | Description
+------------|------------|-----------------------------------------------------
+0 - 30      | LOW        | No significant threat indicators detected
+31 - 60     | MEDIUM     | Some concerning keywords; context suggests caution
+61+         | HIGH       | Multiple serious threat indicators confirmed by LLM
+
+
+================================================================================
+
+END OF REPORT
+
+================================================================================

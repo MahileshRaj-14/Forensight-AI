@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+spacy
+bertopic
+ollama
+supabase
+python-multipart
+python-dotenv
